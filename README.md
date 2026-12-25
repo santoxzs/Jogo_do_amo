@@ -174,7 +174,6 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  /* Mobile Controls */
   #controls {
     position: fixed;
     left: 0;
@@ -324,7 +323,6 @@
 
 <canvas id="game"></canvas>
 
-<!-- HUD -->
 <div class="hud hidden" id="hud">
   <div class="hud-group">
     <div class="pill" id="hud-level">Fase 1</div>
@@ -339,10 +337,8 @@
   </div>
 </div>
 
-<!-- Toast -->
 <div class="toast hidden" id="toast"></div>
 
-<!-- Mobile Controls -->
 <div id="controls" class="hidden">
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <div class="right-controls">
@@ -354,7 +350,6 @@
   </div>
 </div>
 
-<!-- Start Screen -->
 <div class="overlay" id="screen-start">
   <div class="card">
     <h1>Ecos do Nosso Amor</h1>
@@ -366,7 +361,6 @@
   </div>
 </div>
 
-<!-- Level Select -->
 <div class="overlay hidden" id="screen-levels">
   <div class="card">
     <h2>Escolha a Fase</h2>
@@ -375,7 +369,6 @@
   </div>
 </div>
 
-<!-- Pause -->
 <div class="overlay hidden" id="screen-pause">
   <div class="card">
     <h2>Pausa</h2>
@@ -388,7 +381,6 @@
   </div>
 </div>
 
-<!-- Inventory -->
 <div class="overlay hidden" id="screen-inv">
   <div class="card">
     <h2>Inventário & Relíquias</h2>
@@ -397,7 +389,6 @@
   </div>
 </div>
 
-<!-- Quiz Modal -->
 <div class="overlay hidden" id="screen-quiz">
   <div class="card">
     <h2 id="quiz-title">Lembrança Especial</h2>
@@ -407,7 +398,6 @@
   </div>
 </div>
 
-<!-- Ending Screen (Phase 20) -->
 <div class="overlay hidden" id="screen-ending">
   <div class="card" style="max-width:600px;">
     <h1>O Nosso Para Sempre</h1>
@@ -421,7 +411,7 @@
   'use strict';
 
   const SAVE_KEY = 'ecos_do_nosso_amor_v2';
-  const PAIR_GAP = 32; // Fixed spacing so both characters move together without separating
+  const PAIR_GAP = 46; // Near each other without overlapping
   const defaultSave = {
     unlocked: 1,
     completed: [],
@@ -543,7 +533,6 @@ Obrigado por fazer parte da minha vida. Que esse seja apenas o começo de tudo q
 
 Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
 
-  // Simple Web Audio Synth
   let audioCtx = null;
   let audioEnabled = true;
   function ensureAudio() {
@@ -574,7 +563,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   function sfxHurt() { tone(180, 0.22, 'sawtooth', 0.08); }
   function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.24, 'triangle', 0.08), i * 110)); }
 
-  // Canvas Setup
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0;
@@ -589,8 +577,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   window.addEventListener('resize', resize);
   resize();
 
-  // Game State
-  let mode = 'menu'; // menu, play, pause, quiz, ending
+  let mode = 'menu';
   let currentLevel = 1;
   let levelData = null;
   let particles = [];
@@ -609,7 +596,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   let time = 0;
   let toastTimer = null;
 
-  // Synchronized pair state: both characters share jump, landing, and horizontal velocity
   const pair = {
     x: 80, y: 360,
     w: 28, h: 48,
@@ -617,15 +603,19 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     onGround: false,
     wasOnGround: false,
     facing: 1,
-    anim: 0,
+    boyAnim: 0,
+    girlAnim: 0,
     coopTimer: 0
   };
 
-  function getPairPositions() {
-    // Keep a consistent, safe distance between both characters so they traverse together
+  function getPairBoxes() {
+    // Both near each other side-by-side without overlapping
     const boyX = activeChar === 'boy' ? pair.x : pair.x - PAIR_GAP;
     const girlX = activeChar === 'girl' ? pair.x : pair.x - PAIR_GAP;
-    return { boyX, girlX, y: pair.y };
+    return {
+      boy: { x: boyX, y: pair.y, w: pair.w, h: pair.h },
+      girl: { x: girlX, y: pair.y, w: pair.w, h: pair.h }
+    };
   }
 
   function showToast(msg) {
@@ -660,7 +650,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     let x = 240;
     let y = 440;
 
-    // Two orange cats: solid orange and orange-and-white
     cats.push({ x: 150, y: 440, solid: true });
 
     const requiredSeed = lvl * 13;
@@ -783,7 +772,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     document.getElementById('hud-items').textContent = `🌼${save.inv.lilies} 🥭${save.inv.passion} 🎀${save.inv.kitty}`;
   }
 
-  // Input: Virtual Joystick + Buttons
   let joyX = 0;
   let joyPointerId = null;
   const joyZone = document.getElementById('joy-zone');
@@ -851,9 +839,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       pair.vy = -12.6;
       pair.onGround = false;
       sfxJump();
-      const pos = getPairPositions();
-      spawnBurst(pos.boyX + 14, pair.y + pair.h, '#ffe3ec', 6);
-      spawnBurst(pos.girlX + 14, pair.y + pair.h, '#ffe3ec', 6);
+      const boxes = getPairBoxes();
+      spawnBurst(boxes.boy.x + 14, pair.y + pair.h, '#ffe3ec', 6);
+      spawnBurst(boxes.girl.x + 14, pair.y + pair.h, '#ffe3ec', 6);
     }
   }, () => { jumpPressed = false; });
 
@@ -869,10 +857,11 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     if (mode !== 'play' || !levelData) return;
     pair.coopTimer = 0.6;
     let didAction = false;
-    const pos = getPairPositions();
-    const activeX = activeChar === 'boy' ? pos.boyX + 14 : pos.girlX + 14;
+    const boxes = getPairBoxes();
+    const activeBox = activeChar === 'boy' ? boxes.boy : boxes.girl;
+    const activeCenterX = activeBox.x + activeBox.w * 0.5;
     levelData.levers.forEach(lv => {
-      if (!lv.activated && Math.hypot(activeX - lv.x, (pair.y + 24) - lv.y) < 82) {
+      if (!lv.activated && Math.hypot(activeCenterX - lv.x, (pair.y + 24) - lv.y) < 82) {
         if (lv.who === activeChar) {
           lv.activated = true;
           levelData.gates.forEach(g => { if (g.who === lv.who) g.open = true; });
@@ -889,8 +878,8 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       pair.vy = -14.2;
       pair.onGround = false;
       sfxJump();
-      spawnBurst(pos.boyX + 14, pair.y + 44, '#80ed99', 8);
-      spawnBurst(pos.girlX + 14, pair.y + 44, '#80ed99', 8);
+      spawnBurst(boxes.boy.x + 14, pair.y + 44, '#80ed99', 8);
+      spawnBurst(boxes.girl.x + 14, pair.y + 44, '#80ed99', 8);
       showToast('Impulso cooperativo!');
     }
   });
@@ -913,9 +902,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     hearts--;
     invuln = 1.6;
     sfxHurt();
-    const pos = getPairPositions();
-    const hx = activeChar === 'boy' ? pos.boyX + 14 : pos.girlX + 14;
-    spawnBurst(hx, pair.y + pair.h / 2, '#ff4d7d', 14);
+    const boxes = getPairBoxes();
+    const activeBox = activeChar === 'boy' ? boxes.boy : boxes.girl;
+    spawnBurst(activeBox.x + activeBox.w * 0.5, activeBox.y + activeBox.h * 0.5, '#ff4d7d', 14);
     updateHUD();
     if (hearts <= 0) {
       showToast('Retornando juntos ao último ponto salvo...');
@@ -931,7 +920,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     }
   }
 
-  // Quiz Handling
   function openQuiz(lvl) {
     const data = QUIZZES[lvl];
     if (!data) return;
@@ -967,7 +955,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     document.getElementById('screen-quiz').classList.remove('hidden');
   }
 
-  // Ending Screen
   let letterTimer = null;
   function showEnding() {
     mode = 'ending';
@@ -1003,7 +990,10 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     }
   }
 
-  // Physics Update
+  function overlaps(a, b) {
+    return a.x + a.w > b.x && a.x < b.x + b.w && a.y + a.h > b.y && a.y < b.y + b.h;
+  }
+
   function update(dt) {
     time += dt;
     if (mode !== 'play' || !levelData) return;
@@ -1011,19 +1001,20 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     if (invuln > 0) invuln -= dt;
     if (pair.coopTimer > 0) pair.coopTimer -= dt;
 
-    // Horizontal movement (synchronized pair)
     const speed = 4.6;
     pair.vx = joyX * speed;
     if (Math.abs(pair.vx) > 0.2) {
       pair.facing = pair.vx > 0 ? 1 : -1;
-      pair.anim += dt * 10;
+      pair.boyAnim += dt * 10.5;
+      pair.girlAnim += dt * 11.2;
+    } else {
+      pair.boyAnim += dt * 2.2;
+      pair.girlAnim += dt * 2.5;
     }
 
-    // Gravity
     pair.vy += 0.56;
     if (pair.vy > 14) pair.vy = 14;
 
-    // Move platforms
     levelData.platList.forEach(p => {
       if (p.type === 'moving') {
         p.y = p.baseY + Math.sin(time * 1.6 + p.phase) * p.amp;
@@ -1034,7 +1025,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Move X + Gate collision across the pair span
     pair.x += pair.vx;
     if (pair.x - PAIR_GAP < -40) pair.x = -40 + PAIR_GAP;
     levelData.gates.forEach(g => {
@@ -1047,7 +1037,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Move Y + Platform collisions (coherent landing for both)
     pair.wasOnGround = pair.onGround;
     pair.y += pair.vy;
     pair.onGround = false;
@@ -1059,9 +1048,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
         if (pair.vy >= 0 && pair.y + pair.h >= p.y && pair.y + pair.h - pair.vy <= p.y + 14) {
           pair.y = p.y - pair.h;
           if (!pair.wasOnGround && pair.vy > 3.5) {
-            const pos = getPairPositions();
-            spawnBurst(pos.boyX + 14, pair.y + pair.h, '#ffffff', 5);
-            spawnBurst(pos.girlX + 14, pair.y + pair.h, '#ffffff', 5);
+            const boxes = getPairBoxes();
+            spawnBurst(boxes.boy.x + 14, pair.y + pair.h, '#ffffff', 5);
+            spawnBurst(boxes.girl.x + 14, pair.y + pair.h, '#ffffff', 5);
           }
           pair.vy = 0;
           pair.onGround = true;
@@ -1072,7 +1061,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Fall off map -> respawn together
     if (pair.y > 680) {
       hurtSelectedCharacter();
       pair.x = checkpoint.x;
@@ -1080,7 +1068,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       pair.vy = 0;
     }
 
-    // Checkpoints
     levelData.checkpoints.forEach(cp => {
       if (!cp.active && Math.hypot(pair.x - cp.x, pair.y - cp.y) < 52) {
         cp.active = true;
@@ -1090,13 +1077,14 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // ONLY the currently selected character can receive damage; unselected cannot take or trigger damage
-    const pos = getPairPositions();
-    const hitX = activeChar === 'boy' ? pos.boyX : pos.girlX;
-    const hitY = pair.y;
+    // ONLY the selected character's hitbox is checked against hazards
+    const boxes = getPairBoxes();
+    const selectedBox = activeChar === 'boy'
+      ? { x: boxes.boy.x + 4, y: boxes.boy.y + 2, w: boxes.boy.w - 8, h: boxes.boy.h - 2 }
+      : { x: boxes.girl.x + 4, y: boxes.girl.y + 2, w: boxes.girl.w - 8, h: boxes.girl.h - 2 };
 
     levelData.spikes.forEach(s => {
-      if (hitX + pair.w - 4 > s.x && hitX + 4 < s.x + s.w && hitY + pair.h > s.y && hitY < s.y + s.h) {
+      if (overlaps(selectedBox, s)) {
         hurtSelectedCharacter();
       }
     });
@@ -1104,16 +1092,15 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     levelData.enemies.forEach(e => {
       e.x += e.vx;
       if (e.x < e.minX || e.x > e.maxX) e.vx *= -1;
-      if (hitX + pair.w - 4 > e.x && hitX + 4 < e.x + e.w && hitY + pair.h > e.y && hitY < e.y + e.h) {
+      if (overlaps(selectedBox, e)) {
         hurtSelectedCharacter();
       }
     });
 
-    // Collectibles
     levelData.items.forEach(it => {
       if (it.taken) return;
-      const cx = (pos.boyX + pos.girlX) * 0.5 + 14;
-      if (Math.hypot(cx - it.x, (pair.y + 24) - it.y) < 44) {
+      const cx = (boxes.boy.x + boxes.girl.x) * 0.5 + 14;
+      if (Math.hypot(cx - it.x, (pair.y + 24) - it.y) < 46) {
         it.taken = true;
         if (it.kind === 'lily') save.inv.lilies++;
         if (it.kind === 'passion') save.inv.passion++;
@@ -1127,7 +1114,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Quiz trigger
     if (levelData.quizTrigger && !levelData.quizTrigger.triggered) {
       if (Math.abs(pair.x - levelData.quizTrigger.x) < 65) {
         levelData.quizTrigger.triggered = true;
@@ -1135,15 +1121,13 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     }
 
-    // Goal portal
     const g = levelData.goal;
-    const minX = Math.min(pos.boyX, pos.girlX);
-    const maxX = Math.max(pos.boyX + pair.w, pos.girlX + pair.w);
+    const minX = Math.min(boxes.boy.x, boxes.girl.x);
+    const maxX = Math.max(boxes.boy.x + pair.w, boxes.girl.x + pair.w);
     if (maxX > g.x && minX < g.x + g.w && pair.y + pair.h > g.y && pair.y < g.y + g.h) {
       completeLevel();
     }
 
-    // Particles
     particles.forEach(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -1151,30 +1135,32 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     });
     particles = particles.filter(p => p.life > 0);
 
-    // Camera smoothly follows the center of both characters
-    const centerPairX = (pos.boyX + pos.girlX) * 0.5 + pair.w * 0.5;
+    const centerPairX = (boxes.boy.x + boxes.girl.x) * 0.5 + pair.w * 0.5;
     const targetCamX = centerPairX - W * 0.45;
     const targetCamY = pair.y - H * 0.56;
     camX += (targetCamX - camX) * 0.1;
     camY += (targetCamY - camY) * 0.08;
   }
 
-  // Drawing Detailed Characters
   function drawBoy(x, y, isSelected) {
     ctx.save();
     ctx.translate(x, y);
     if (invuln > 0 && isSelected && Math.floor(time * 16) % 2 === 0) ctx.globalAlpha = 0.4;
     if (isSelected) {
-      ctx.strokeStyle = 'rgba(78, 168, 222, 0.85)';
+      ctx.strokeStyle = 'rgba(78, 168, 222, 0.9)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(14, 48, 18, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, 48, 17, 5, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    const bob = pair.onGround ? Math.sin(pair.anim) * 2.5 : -2;
+    const moving = Math.abs(pair.vx) > 0.2;
+    const stride = moving ? Math.sin(pair.boyAnim) * 4.5 : 0;
+    const bob = moving ? Math.abs(Math.cos(pair.boyAnim)) * -2.5 : Math.sin(pair.boyAnim) * 1.1;
+
+    ctx.translate(0, bob);
     ctx.fillStyle = '#1f2937';
-    ctx.fillRect(6, 32, 6, 15 + bob * 0.4);
-    ctx.fillRect(16, 32, 6, 15 - bob * 0.4);
+    ctx.fillRect(6 + stride * 0.6, 32, 6, 15);
+    ctx.fillRect(16 - stride * 0.6, 32, 6, 15);
     ctx.fillStyle = '#2b5876';
     ctx.fillRect(4, 16, 20, 18);
     ctx.fillStyle = '#a8dadc';
@@ -1200,16 +1186,23 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.translate(x, y);
     if (invuln > 0 && isSelected && Math.floor(time * 16) % 2 === 0) ctx.globalAlpha = 0.4;
     if (isSelected) {
-      ctx.strokeStyle = 'rgba(255, 122, 162, 0.9)';
+      ctx.strokeStyle = 'rgba(255, 122, 162, 0.92)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(14, 48, 18, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, 48, 17, 5, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    const bob = pair.onGround ? Math.sin(pair.anim + 0.6) * 2.5 : -2;
+    const moving = Math.abs(pair.vx) > 0.2;
+    const hop = moving ? Math.sin(pair.girlAnim) * 4 : 0;
+    const sway = moving ? Math.cos(pair.girlAnim) * 0.06 : Math.sin(pair.girlAnim) * 0.025;
+
+    ctx.translate(14, 24);
+    ctx.rotate(sway);
+    ctx.translate(-14, -24 + (moving ? -Math.abs(hop) * 0.45 : Math.sin(pair.girlAnim) * 1.1));
+
     ctx.fillStyle = '#f3c6a5';
-    ctx.fillRect(8, 34, 4.5, 13 + bob * 0.4);
-    ctx.fillRect(16, 34, 4.5, 13 - bob * 0.4);
+    ctx.fillRect(8, 34 + hop * 0.35, 4.5, 13);
+    ctx.fillRect(16, 34 - hop * 0.35, 4.5, 13);
     ctx.fillStyle = '#ff6b8b';
     ctx.beginPath();
     ctx.moveTo(6, 17);
@@ -1385,10 +1378,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.font = '26px sans-serif';
     ctx.fillText('✨', g.x + 10, g.y + 44);
 
-    // Synchronized characters
-    const pos = getPairPositions();
-    drawBoy(pos.boyX, pos.y, activeChar === 'boy');
-    drawGirl(pos.girlX, pos.y, activeChar === 'girl');
+    const boxes = getPairBoxes();
+    drawBoy(boxes.boy.x, boxes.boy.y, activeChar === 'boy');
+    drawGirl(boxes.girl.x, boxes.girl.y, activeChar === 'girl');
 
     particles.forEach(p => {
       ctx.globalAlpha = Math.max(0, p.life);
@@ -1412,7 +1404,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   }
   requestAnimationFrame(loop);
 
-  // UI Handlers
   function renderLevelsGrid() {
     const grid = document.getElementById('levels-grid');
     grid.innerHTML = '';
