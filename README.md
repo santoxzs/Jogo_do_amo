@@ -94,6 +94,7 @@
     box-shadow: 0 6px 20px rgba(255, 77, 125, 0.35);
     transition: transform 0.12s ease, opacity 0.12s ease;
     margin: 6px;
+    touch-action: manipulation;
   }
   .btn:active { transform: scale(0.94); }
   .btn.secondary {
@@ -130,9 +131,9 @@
   .lvl-btn:disabled { opacity: 0.38; cursor: not-allowed; }
   .hud {
     position: fixed;
-    top: env(safe-area-inset-top, 10px);
-    left: 10px;
-    right: 10px;
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: max(10px, env(safe-area-inset-left, 10px));
+    right: max(10px, env(safe-area-inset-right, 10px));
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -148,11 +149,11 @@
   }
   .pill {
     pointer-events: auto;
-    background: rgba(12, 15, 34, 0.72);
+    background: rgba(12, 15, 34, 0.74);
     border: 1px solid rgba(255,255,255,0.16);
     border-radius: 999px;
     padding: 6px 12px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -171,14 +172,15 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    touch-action: manipulation;
   }
   /* Mobile Controls */
   #controls {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: env(safe-area-inset-bottom, 0px);
-    padding: 12px 18px 18px;
+    bottom: 0;
+    padding: 12px max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -186,32 +188,34 @@
     z-index: 15;
   }
   #joy-zone {
-    width: 132px;
-    height: 132px;
+    width: clamp(118px, 31vw, 148px);
+    height: clamp(118px, 31vw, 148px);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
-    border: 2px solid rgba(255,255,255,0.22);
+    background: radial-gradient(circle, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 1.5px solid rgba(255,255,255,0.24);
     position: relative;
     pointer-events: auto;
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.3);
   }
   #joy-knob {
-    width: 58px;
-    height: 58px;
+    width: 42%;
+    height: 42%;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(255,122,162,0.85), rgba(168,218,220,0.85));
-    border: 2px solid rgba(255,255,255,0.75);
+    background: linear-gradient(135deg, rgba(255,122,162,0.92), rgba(168,218,220,0.92));
+    border: 2px solid rgba(255,255,255,0.85);
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
     pointer-events: none;
+    transition: transform 0.04s linear;
   }
   .right-controls {
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 10px;
     pointer-events: none;
   }
   .side-stack {
@@ -223,8 +227,8 @@
   .ctrl-btn {
     pointer-events: auto;
     border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.3);
-    background: rgba(16, 20, 44, 0.68);
+    border: 1.5px solid rgba(255,255,255,0.32);
+    background: rgba(16, 20, 44, 0.72);
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -233,24 +237,28 @@
     font-weight: 700;
     backdrop-filter: blur(6px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.38);
-    transition: transform 0.08s ease, background 0.12s ease;
+    transition: transform 0.1s ease, background 0.12s ease, box-shadow 0.12s ease;
   }
-  .ctrl-btn.pressed { transform: scale(0.90); background: rgba(255, 122, 162, 0.55); }
+  .ctrl-btn.pressed {
+    transform: scale(0.90);
+    background: rgba(255, 122, 162, 0.55);
+    box-shadow: 0 2px 10px rgba(255, 122, 162, 0.45);
+  }
   #btn-jump {
-    width: 84px;
-    height: 84px;
-    font-size: 1.8rem;
-    border-color: rgba(255, 209, 102, 0.65);
-    background: rgba(255, 122, 162, 0.35);
+    width: clamp(78px, 21vw, 94px);
+    height: clamp(78px, 21vw, 94px);
+    font-size: 1.75rem;
+    border-color: rgba(255, 209, 102, 0.72);
+    background: rgba(255, 122, 162, 0.36);
   }
   #btn-switch, #btn-coop {
-    width: 58px;
-    height: 58px;
-    font-size: 1.25rem;
+    width: clamp(52px, 14vw, 62px);
+    height: clamp(52px, 14vw, 62px);
+    font-size: 1.2rem;
   }
-  #btn-switch { border-color: rgba(78, 168, 222, 0.65); }
-  #btn-coop { border-color: rgba(128, 237, 153, 0.65); }
-  .ctrl-label { font-size: 0.55rem; letter-spacing: 0.4px; margin-top: 1px; opacity: 0.9; }
+  #btn-switch { border-color: rgba(78, 168, 222, 0.72); }
+  #btn-coop { border-color: rgba(128, 237, 153, 0.72); }
+  .ctrl-label { font-size: 0.56rem; letter-spacing: 0.4px; margin-top: 1px; opacity: 0.92; }
   .toast {
     position: fixed;
     top: 64px;
@@ -265,6 +273,8 @@
     z-index: 25;
     pointer-events: none;
     transition: opacity 0.3s ease;
+    max-width: 90vw;
+    text-align: center;
   }
   .option-btn {
     width: 100%;
@@ -322,7 +332,7 @@
     <div class="pill" id="hud-active">Ativo: Rapaz</div>
   </div>
   <div class="hud-group">
-    <div class="pill" id="hud-items">🌸0 🌼0 🥭0</div>
+    <div class="pill" id="hud-items">🌼0 🥭0 🎀0</div>
     <button class="icon-btn" id="btn-audio" title="Som">🔊</button>
     <button class="icon-btn" id="btn-inv" title="Inventário">🎒</button>
     <button class="icon-btn" id="btn-pause" title="Pausa">⏸️</button>
@@ -337,10 +347,10 @@
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <div class="right-controls">
     <div class="side-stack">
-      <button class="ctrl-btn" id="btn-switch">⇄<span class="ctrl-label">Trocar</span></button>
-      <button class="ctrl-btn" id="btn-coop">🤝<span class="ctrl-label">Coop</span></button>
+      <button class="ctrl-btn" id="btn-switch" aria-label="Alternar personagem">⇄<span class="ctrl-label">Trocar</span></button>
+      <button class="ctrl-btn" id="btn-coop" aria-label="Cooperação">🤝<span class="ctrl-label">Coop</span></button>
     </div>
-    <button class="ctrl-btn" id="btn-jump">↑<span class="ctrl-label">Pular</span></button>
+    <button class="ctrl-btn" id="btn-jump" aria-label="Pular">↑<span class="ctrl-label">Pular</span></button>
   </div>
 </div>
 
@@ -411,6 +421,7 @@
   'use strict';
 
   const SAVE_KEY = 'ecos_do_nosso_amor_v2';
+  const PAIR_GAP = 32; // Fixed spacing so both characters move together without separating
   const defaultSave = {
     unlocked: 1,
     completed: [],
@@ -598,15 +609,24 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   let time = 0;
   let toastTimer = null;
 
+  // Synchronized pair state: both characters share jump, landing, and horizontal velocity
   const pair = {
     x: 80, y: 360,
     w: 28, h: 48,
     vx: 0, vy: 0,
     onGround: false,
+    wasOnGround: false,
     facing: 1,
     anim: 0,
     coopTimer: 0
   };
+
+  function getPairPositions() {
+    // Keep a consistent, safe distance between both characters so they traverse together
+    const boyX = activeChar === 'boy' ? pair.x : pair.x - PAIR_GAP;
+    const girlX = activeChar === 'girl' ? pair.x : pair.x - PAIR_GAP;
+    return { boyX, girlX, y: pair.y };
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -636,12 +656,11 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     const checkpoints = [];
     const cats = [];
 
-    // Ground start
     platList.push({ x: -80, y: 440, w: 320, h: 120, type: 'solid' });
     let x = 240;
     let y = 440;
 
-    // Two orange cats appear in every level (near start & mid)
+    // Two orange cats: solid orange and orange-and-white
     cats.push({ x: 150, y: 440, solid: true });
 
     const requiredSeed = lvl * 13;
@@ -666,7 +685,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
         gone: false
       });
 
-      // Collectibles per platform
       if (i % 2 === 0) items.push({ x: x + w * 0.35, y: y - 34, kind: 'lily', taken: false });
       else items.push({ x: x + w * 0.5, y: y - 34, kind: 'passion', taken: false });
 
@@ -674,12 +692,10 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       if (i === 2 && lvl >= 9) items.push({ x: x + w * 0.5, y: y - 36, kind: 'clue', taken: false });
       if (i === segs - 2 && lvl >= 15) items.push({ x: x + w * 0.65, y: y - 42, kind: 'spider', taken: false });
 
-      // Spikes on wider platforms
       if (lvl >= 2 && w > 190 && i % 2 === 1) {
         spikes.push({ x: x + w * 0.52, y: y - 16, w: 32, h: 16 });
       }
 
-      // Enemies
       if (lvl >= 4 && i % 3 === 1) {
         enemies.push({
           x: x + w * 0.4, y: y - 28,
@@ -690,19 +706,16 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
         });
       }
 
-      // Character-specific gates + levers
       if (i === Math.floor(segs / 2)) {
         const who = (lvl % 2 === 1) ? 'boy' : 'girl';
         levers.push({ x: x + 36, y: y - 28, who, activated: false });
         gates.push({ x: x + w - 26, y: y - 82, w: 20, h: 82, who, open: false });
       }
 
-      // Mid checkpoint
       if (i === Math.floor(segs / 2)) {
         checkpoints.push({ x: x + 18, y: y - 44, active: false });
       }
 
-      // Second orange-and-white cat
       if (i === segs - 2) {
         cats.push({ x: x + 28, y: y, solid: false });
       }
@@ -710,7 +723,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       x += w;
     }
 
-    // Final goal platform
     const endX = x + 65;
     const endY = Math.min(430, y);
     platList.push({ x: endX, y: endY, w: 240, h: 120, type: 'solid' });
@@ -748,6 +760,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     pair.vx = 0;
     pair.vy = 0;
     pair.onGround = false;
+    pair.wasOnGround = false;
     particles = [];
     mode = 'play';
 
@@ -838,7 +851,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       pair.vy = -12.6;
       pair.onGround = false;
       sfxJump();
-      spawnBurst(pair.x + pair.w / 2, pair.y + pair.h, '#ffe3ec', 8);
+      const pos = getPairPositions();
+      spawnBurst(pos.boyX + 14, pair.y + pair.h, '#ffe3ec', 6);
+      spawnBurst(pos.girlX + 14, pair.y + pair.h, '#ffe3ec', 6);
     }
   }, () => { jumpPressed = false; });
 
@@ -854,9 +869,10 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     if (mode !== 'play' || !levelData) return;
     pair.coopTimer = 0.6;
     let didAction = false;
-    // Check levers & gates nearby
+    const pos = getPairPositions();
+    const activeX = activeChar === 'boy' ? pos.boyX + 14 : pos.girlX + 14;
     levelData.levers.forEach(lv => {
-      if (!lv.activated && Math.hypot((pair.x + 14) - lv.x, (pair.y + 24) - lv.y) < 76) {
+      if (!lv.activated && Math.hypot(activeX - lv.x, (pair.y + 24) - lv.y) < 82) {
         if (lv.who === activeChar) {
           lv.activated = true;
           levelData.gates.forEach(g => { if (g.who === lv.who) g.open = true; });
@@ -870,11 +886,11 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
     if (!didAction && pair.onGround) {
-      // Cooperative boost jump
       pair.vy = -14.2;
       pair.onGround = false;
       sfxJump();
-      spawnBurst(pair.x + 14, pair.y + 44, '#80ed99', 12);
+      spawnBurst(pos.boyX + 14, pair.y + 44, '#80ed99', 8);
+      spawnBurst(pos.girlX + 14, pair.y + 44, '#80ed99', 8);
       showToast('Impulso cooperativo!');
     }
   });
@@ -897,7 +913,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     hearts--;
     invuln = 1.6;
     sfxHurt();
-    spawnBurst(pair.x + pair.w / 2, pair.y + pair.h / 2, '#ff4d7d', 14);
+    const pos = getPairPositions();
+    const hx = activeChar === 'boy' ? pos.boyX + 14 : pos.girlX + 14;
+    spawnBurst(hx, pair.y + pair.h / 2, '#ff4d7d', 14);
     updateHUD();
     if (hearts <= 0) {
       showToast('Retornando juntos ao último ponto salvo...');
@@ -906,6 +924,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       pair.y = checkpoint.y;
       pair.vx = 0;
       pair.vy = 0;
+      pair.onGround = false;
       updateHUD();
     } else {
       showToast(`${activeChar === 'boy' ? 'Rapaz' : 'Garota'} sofreu dano!`);
@@ -1015,25 +1034,35 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Move X + Gate collision
+    // Move X + Gate collision across the pair span
     pair.x += pair.vx;
-    if (pair.x < -40) pair.x = -40;
+    if (pair.x - PAIR_GAP < -40) pair.x = -40 + PAIR_GAP;
     levelData.gates.forEach(g => {
       if (g.open) return;
-      if (pair.x + pair.w > g.x && pair.x < g.x + g.w && pair.y + pair.h > g.y && pair.y < g.y + g.h) {
+      const minX = Math.min(pair.x, pair.x - PAIR_GAP);
+      const maxX = Math.max(pair.x + pair.w, pair.x - PAIR_GAP + pair.w);
+      if (maxX > g.x && minX < g.x + g.w && pair.y + pair.h > g.y && pair.y < g.y + g.h) {
         if (pair.vx > 0) pair.x = g.x - pair.w;
-        else if (pair.vx < 0) pair.x = g.x + g.w;
+        else if (pair.vx < 0) pair.x = g.x + g.w + PAIR_GAP;
       }
     });
 
-    // Move Y + Platform collisions
+    // Move Y + Platform collisions (coherent landing for both)
+    pair.wasOnGround = pair.onGround;
     pair.y += pair.vy;
     pair.onGround = false;
     levelData.platList.forEach(p => {
       if (p.gone) return;
-      if (pair.x + pair.w > p.x && pair.x < p.x + p.w) {
+      const minX = Math.min(pair.x, pair.x - PAIR_GAP) + 4;
+      const maxX = Math.max(pair.x + pair.w, pair.x - PAIR_GAP + pair.w) - 4;
+      if (maxX > p.x && minX < p.x + p.w) {
         if (pair.vy >= 0 && pair.y + pair.h >= p.y && pair.y + pair.h - pair.vy <= p.y + 14) {
           pair.y = p.y - pair.h;
+          if (!pair.wasOnGround && pair.vy > 3.5) {
+            const pos = getPairPositions();
+            spawnBurst(pos.boyX + 14, pair.y + pair.h, '#ffffff', 5);
+            spawnBurst(pos.girlX + 14, pair.y + pair.h, '#ffffff', 5);
+          }
           pair.vy = 0;
           pair.onGround = true;
           if (p.type === 'vanish' && p.vanishTimer === 0) {
@@ -1053,7 +1082,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
 
     // Checkpoints
     levelData.checkpoints.forEach(cp => {
-      if (!cp.active && Math.hypot(pair.x - cp.x, pair.y - cp.y) < 48) {
+      if (!cp.active && Math.hypot(pair.x - cp.x, pair.y - cp.y) < 52) {
         cp.active = true;
         checkpoint = { x: cp.x, y: cp.y - 12 };
         sfxCollect();
@@ -1061,19 +1090,17 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       }
     });
 
-    // Active character hitbox for damage ONLY (non-selected character cannot cause damage)
-    const activeOffsetX = activeChar === 'boy' ? 0 : -34;
-    const hitX = pair.x + activeOffsetX;
+    // ONLY the currently selected character can receive damage; unselected cannot take or trigger damage
+    const pos = getPairPositions();
+    const hitX = activeChar === 'boy' ? pos.boyX : pos.girlX;
     const hitY = pair.y;
 
-    // Spikes
     levelData.spikes.forEach(s => {
       if (hitX + pair.w - 4 > s.x && hitX + 4 < s.x + s.w && hitY + pair.h > s.y && hitY < s.y + s.h) {
         hurtSelectedCharacter();
       }
     });
 
-    // Enemies
     levelData.enemies.forEach(e => {
       e.x += e.vx;
       if (e.x < e.minX || e.x > e.maxX) e.vx *= -1;
@@ -1085,7 +1112,8 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     // Collectibles
     levelData.items.forEach(it => {
       if (it.taken) return;
-      if (Math.hypot((pair.x + 14) - it.x, (pair.y + 24) - it.y) < 38) {
+      const cx = (pos.boyX + pos.girlX) * 0.5 + 14;
+      if (Math.hypot(cx - it.x, (pair.y + 24) - it.y) < 44) {
         it.taken = true;
         if (it.kind === 'lily') save.inv.lilies++;
         if (it.kind === 'passion') save.inv.passion++;
@@ -1101,7 +1129,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
 
     // Quiz trigger
     if (levelData.quizTrigger && !levelData.quizTrigger.triggered) {
-      if (Math.abs(pair.x - levelData.quizTrigger.x) < 60) {
+      if (Math.abs(pair.x - levelData.quizTrigger.x) < 65) {
         levelData.quizTrigger.triggered = true;
         openQuiz(currentLevel);
       }
@@ -1109,7 +1137,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
 
     // Goal portal
     const g = levelData.goal;
-    if (pair.x + pair.w > g.x && pair.x < g.x + g.w && pair.y + pair.h > g.y && pair.y < g.y + g.h) {
+    const minX = Math.min(pos.boyX, pos.girlX);
+    const maxX = Math.max(pos.boyX + pair.w, pos.girlX + pair.w);
+    if (maxX > g.x && minX < g.x + g.w && pair.y + pair.h > g.y && pair.y < g.y + g.h) {
       completeLevel();
     }
 
@@ -1121,8 +1151,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     });
     particles = particles.filter(p => p.life > 0);
 
-    // Camera smoothly follows the pair
-    const targetCamX = pair.x - W * 0.42;
+    // Camera smoothly follows the center of both characters
+    const centerPairX = (pos.boyX + pos.girlX) * 0.5 + pair.w * 0.5;
+    const targetCamX = centerPairX - W * 0.45;
     const targetCamY = pair.y - H * 0.56;
     camX += (targetCamX - camX) * 0.1;
     camY += (targetCamY - camY) * 0.08;
@@ -1141,28 +1172,23 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.stroke();
     }
     const bob = pair.onGround ? Math.sin(pair.anim) * 2.5 : -2;
-    // Legs
     ctx.fillStyle = '#1f2937';
     ctx.fillRect(6, 32, 6, 15 + bob * 0.4);
     ctx.fillRect(16, 32, 6, 15 - bob * 0.4);
-    // Jacket & shirt
     ctx.fillStyle = '#2b5876';
     ctx.fillRect(4, 16, 20, 18);
     ctx.fillStyle = '#a8dadc';
     ctx.fillRect(11, 16, 6, 14);
-    // Head
     ctx.fillStyle = '#f1c29b';
     ctx.beginPath();
     ctx.arc(14, 10, 9.5, 0, Math.PI * 2);
     ctx.fill();
-    // Curly black hair
     ctx.fillStyle = '#121216';
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
       ctx.arc(14 + i * 3.8, 3 + Math.abs(i) * 1.1, 4.4, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Eyes
     ctx.fillStyle = '#1f2937';
     ctx.fillRect(10, 9, 2.2, 2.8);
     ctx.fillRect(16, 9, 2.2, 2.8);
@@ -1181,11 +1207,9 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.stroke();
     }
     const bob = pair.onGround ? Math.sin(pair.anim + 0.6) * 2.5 : -2;
-    // Legs
     ctx.fillStyle = '#f3c6a5';
     ctx.fillRect(8, 34, 4.5, 13 + bob * 0.4);
     ctx.fillRect(16, 34, 4.5, 13 - bob * 0.4);
-    // Dress
     ctx.fillStyle = '#ff6b8b';
     ctx.beginPath();
     ctx.moveTo(6, 17);
@@ -1194,26 +1218,22 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.lineTo(2, 36);
     ctx.closePath();
     ctx.fill();
-    // Hair back (medium ginger curly)
     ctx.fillStyle = '#c85a32';
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
       ctx.arc(14 + i * 4.5, 10 + Math.abs(i) * 2, 5.2, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Head
     ctx.fillStyle = '#f7d2b5';
     ctx.beginPath();
     ctx.arc(14, 10, 9.2, 0, Math.PI * 2);
     ctx.fill();
-    // Curls top
     ctx.fillStyle = '#d36135';
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
       ctx.arc(14 + i * 3.6, 2.5 + Math.abs(i) * 1.1, 4.2, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Eyes
     ctx.fillStyle = '#2b2d42';
     ctx.fillRect(10, 9, 2.2, 2.6);
     ctx.fillRect(16, 9, 2.2, 2.6);
@@ -1223,8 +1243,7 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
   function drawCat(cat) {
     ctx.save();
     ctx.translate(cat.x, cat.y - 16);
-    // Body
-    ctx.fillStyle = cat.solid ? '#f48c06' : '#f48c06';
+    ctx.fillStyle = '#f48c06';
     ctx.beginPath();
     ctx.ellipse(12, 10, 12, 7, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1234,17 +1253,14 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.ellipse(10, 12, 7, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Head
     ctx.fillStyle = '#f48c06';
     ctx.beginPath();
     ctx.arc(22, 6, 6.5, 0, Math.PI * 2);
     ctx.fill();
-    // Ears
     ctx.beginPath();
     ctx.moveTo(18, 1); ctx.lineTo(19, -5); ctx.lineTo(22, 0); ctx.fill();
     ctx.beginPath();
     ctx.moveTo(22, 0); ctx.lineTo(25, -5); ctx.lineTo(27, 2); ctx.fill();
-    // Tail wag
     ctx.strokeStyle = '#f48c06';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1262,7 +1278,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Stars
     stars.forEach(s => {
       const a = 0.4 + 0.6 * Math.sin(time * 2 + s.p);
       ctx.fillStyle = `rgba(255,255,255,${a})`;
@@ -1271,7 +1286,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fill();
     });
 
-    // Moon
     ctx.fillStyle = theme.moon;
     ctx.beginPath();
     ctx.arc(W * 0.78, H * 0.2, 42, 0, Math.PI * 2);
@@ -1286,7 +1300,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    // Platforms
     levelData.platList.forEach(p => {
       if (p.gone) return;
       ctx.fillStyle = p.type === 'vanish' && p.vanishTimer > 0 ? '#a855f7' : theme.plat;
@@ -1297,7 +1310,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 4);
     });
 
-    // Spikes
     ctx.fillStyle = '#ff4d7d';
     levelData.spikes.forEach(s => {
       ctx.beginPath();
@@ -1309,7 +1321,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fill();
     });
 
-    // Checkpoints
     levelData.checkpoints.forEach(cp => {
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(cp.x, cp.y, 4, 44);
@@ -1321,7 +1332,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fill();
     });
 
-    // Levers
     levelData.levers.forEach(lv => {
       ctx.fillStyle = lv.activated ? '#80ed99' : (lv.who === 'boy' ? '#4ea8de' : '#ff6b8b');
       ctx.fillRect(lv.x - 6, lv.y + 18, 12, 10);
@@ -1333,7 +1343,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.stroke();
     });
 
-    // Gates
     levelData.gates.forEach(g => {
       if (g.open) return;
       ctx.fillStyle = g.who === 'boy' ? 'rgba(78,168,222,0.75)' : 'rgba(255,107,139,0.75)';
@@ -1343,10 +1352,8 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fillText(g.who === 'boy' ? 'B' : 'G', g.x + 5, g.y + 44);
     });
 
-    // Cats
     levelData.cats.forEach(drawCat);
 
-    // Items
     levelData.items.forEach(it => {
       if (it.taken) return;
       const fy = it.y + Math.sin(time * 3.5 + it.x) * 4;
@@ -1355,7 +1362,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fillText(sym, it.x - 10, fy + 8);
     });
 
-    // Enemies
     levelData.enemies.forEach(e => {
       ctx.fillStyle = e.kind === 'spirit' ? '#c77dff' : '#ff595e';
       ctx.beginPath();
@@ -1366,7 +1372,6 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
       ctx.fillRect(e.x + 17, e.y + 10, 4, 4);
     });
 
-    // Goal Portal
     const g = levelData.goal;
     const pGrad = ctx.createRadialGradient(g.x + 23, g.y + 36, 4, g.x + 23, g.y + 36, 38);
     pGrad.addColorStop(0, '#fff3b0');
@@ -1380,13 +1385,11 @@ Eu te amo. Hoje, amanhã e em todos os capítulos que ainda virão.`;
     ctx.font = '26px sans-serif';
     ctx.fillText('✨', g.x + 10, g.y + 44);
 
-    // Characters (synchronized pair)
-    const boyX = activeChar === 'boy' ? pair.x : pair.x - 34;
-    const girlX = activeChar === 'girl' ? pair.x : pair.x - 34;
-    drawBoy(boyX, pair.y, activeChar === 'boy');
-    drawGirl(girlX, pair.y, activeChar === 'girl');
+    // Synchronized characters
+    const pos = getPairPositions();
+    drawBoy(pos.boyX, pos.y, activeChar === 'boy');
+    drawGirl(pos.girlX, pos.y, activeChar === 'girl');
 
-    // Particles
     particles.forEach(p => {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
